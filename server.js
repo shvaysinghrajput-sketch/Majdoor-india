@@ -1,0 +1,24 @@
+const express = require('express');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const app = express();
+const PORT = process.env.PORT || 3000;
+const DB = path.join(__dirname, 'data.json');
+app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
+function load(){ try{return JSON.parse(fs.readFileSync(DB,'utf8'));}catch{return {users:[],jobs:[],sessions:[],payments:[]};} }
+function save(db){ fs.writeFileSync(DB, JSON.stringify(db,null,2)); }
+function token(){return crypto.randomBytes(24).toString('hex');}
+function auth(req,res,next){const t=(req.headers.authorization||'').replace(/^Bearer\s+/i,'');const db=load();const s=db.sessions.find(x=>x.token===t);if(!s)return res.status(401).json({error:'कृपया दोबारा लॉगिन करें'});req.user=db.users.find(u=>u.id===s.userId);req.db=db;if(!req.user)return res.status(401).json({error:'यूजर नहीं मिला'});next();}
+app.post('/api/register',(req,res)=>{const {name,phone,role,skill,city}=req.body;if(!name||!/^\d{10}$/.test(phone||'')||!['worker','customer'].includes(role))return res.status(400).json({error:'नाम, सही 10 अंकों का मोबाइल नंबर और भूमिका भरें'});const db=load();if(db.users.some(u=>u.phone===phone&&u.role===role))return res.status(409).json({error:'इस नंबर से इस भूमिका में अकाउंट पहले से है'});const user={id:crypto.randomUUID(),name,phone,role,skill:role==='worker'?(skill||'अन्य काम'):'',city:city||'',balance:0,createdAt:new Date().toISOString()};db.users.push(user);const t=token();db.sessions.push({token:t,userId:user.id});save(db);res.json({token:t,user:safe(user)});});
+app.post('/api/login',(req,res)=>{const {phone,role}=req.body;const db=load();const user=db.users.find(u=>u.phone===phone&&u.role===role);if(!user)return res.status(404).json({error:'अकाउंट नहीं मिला। पहले रजिस्ट्रेशन करें।'});const t=token();db.sessions.push({token:t,userId:user.id});save(db);res.json({token:t,user:safe(user)});});
+function safe(u){const {id,name,phone,role,skill,city,balance}=u;return {id,name,phone,role,skill,city,balance};}
+app.get('/api/me',auth,(req,res)=>res.json({user:safe(req.user)}));
+app.get('/api/workers',auth,(req,res)=>{const {q=''}=req.query;res.json({workers:req.db.users.filter(u=>u.role==='worker'&&(`${u.name} ${u.skill} ${u.city}`).toLowerCase().includes(q.toLowerCase())).map(safe)});});
+app.post('/api/jobs',auth,(req,res)=>{if(req.user.role!=='customer')return res.status(403).json({error:'केवल कस्टमर काम पोस्ट कर सकता है'});const {title,description,city,budget}=req.body;if(!title||!city||!budget||Number(budget)<=0)return res.status(400).json({error:'काम, शहर और सही बजट भरें'});const job={id:crypto.randomUUID(),customerId:req.user.id,customerName:req.user.name,title,description:description||'',city,budget:Number(budget),status:'open',workerId:null,workerName:null,createdAt:new Date().toISOString()};req.db.jobs.unshift(job);save(req.db);res.json({job});});
+app.get('/api/jobs',auth,(req,res)=>{let jobs=req.db.jobs;if(req.user.role==='worker')jobs=jobs.filter(j=>j.status==='open'||j.workerId===req.user.id);else jobs=jobs.filter(j=>j.customerId===req.user.id);res.json({jobs});});
+app.post('/api/jobs/:id/apply',auth,(req,res)=>{if(req.user.role!=='worker')return res.status(403).json({error:'केवल मजदूर आवेदन कर सकता है'});const j=req.db.jobs.find(x=>x.id===req.params.id);if(!j||j.status!=='open')return res.status(404).json({error:'यह काम अब उपलब्ध नहीं है'});j.workerId=req.user.id;j.workerName=req.user.name;j.status='assigned';save(req.db);res.json({job:j});});
+app.post('/api/jobs/:id/complete',auth,(req,res)=>{if(req.user.role!=='customer')return res.status(403).json({error:'केवल कस्टमर काम पूरा कन्फर्म कर सकता है'});const j=req.db.jobs.find(x=>x.id===req.params.id);if(!j||j.customerId!==req.user.id||j.status!=='assigned')return res.status(400).json({error:'यह काम पूरा करने योग्य नहीं है'});const gross=j.budget, fee=Math.round(gross*0.10*100)/100, net=Math.round((gross-fee)*100)/100;j.status='completed_pending_payment';j.amount=gross;j.commission=fee;j.workerEarning=net;j.completedAt=new Date().toISOString();req.db.payments.unshift({id:crypto.randomUUID(),jobId:j.id,customerId:j.customerId,workerId:j.workerId,gross,commission:fee,workerEarning:net,status:'demo_pending_gateway',createdAt:new Date().toISOString()});save(req.db);res.json({job:j,calculation:{total:gross,platformCommission:fee,workerShare:net,note:'यह केवल डेमो हिसाब है; असली पेमेंट/बैंक ट्रांसफर नहीं हुआ।'}});});
+app.get('/api/wallet',auth,(req,res)=>{const payments=req.db.payments.filter(p=>p.workerId===req.user.id);const earned=payments.reduce((s,p)=>s+(p.workerEarning||0),0);res.json({earned,payments:payments.map(p=>({gross:p.gross,commission:p.commission,workerEarning:p.workerEarning,status:p.status,createdAt:p.createdAt})),notice:'डेमो वॉलेट: वास्तविक निकासी अभी सक्षम नहीं है।'});});
+app.listen(PORT,'0.0.0.0',()=>console.log(`Majdoor India running at http://localhost:${PORT}`));

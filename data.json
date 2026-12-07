@@ -1,0 +1,110 @@
+{
+  "users": [
+    {
+      "id": "aeaf3d3f-910f-4dad-a79d-3e431b6f1c6c",
+      "name": "Pratik singh",
+      "phone": "9506754613",
+      "role": "worker",
+      "skill": "हेल्पर",
+      "city": "Varanasi",
+      "balance": 0,
+      "createdAt": "2026-12-06T23:40:55.061Z"
+    },
+    {
+      "id": "11822a6a-1065-4a49-bc01-f4923cb31c07",
+      "name": "Pratik singh",
+      "phone": "9506754613",
+      "role": "customer",
+      "skill": "",
+      "city": "Varanasi",
+      "balance": 0,
+      "createdAt": "2026-12-06T23:40:55.296Z"
+    }
+  ],
+  "jobs": [
+    {
+      "id": "f8263e4e-2a49-469f-aaeb-05c5cf1abccd",
+      "customerId": "11822a6a-1065-4a49-bc01-f4923cb31c07",
+      "customerName": "Pratik singh",
+      "title": "Plumber ",
+      "description": "Plumber ka pipe jodna hai",
+      "city": "Varanasi",
+      "budget": 2000,
+      "status": "completed_pending_payment",
+      "workerId": "aeaf3d3f-910f-4dad-a79d-3e431b6f1c6c",
+      "workerName": "Pratik singh",
+      "createdAt": "2026-12-07T00:14:39.966Z",
+      "amount": 2000,
+      "commission": 200,
+      "workerEarning": 1800,
+      "completedAt": "2026-12-07T00:15:45.955Z"
+    }
+  ],
+  "sessions": [
+    {
+      "token": "09fa970e1dc424061f2a7926a96db0c2d5573494363d4c64",
+      "userId": "aeaf3d3f-910f-4dad-a79d-3e431b6f1c6c"
+    },
+    {
+      "token": "dbf48e4c67aa152520f161b36a2ea09ebfccb3e95fb9ed1c",
+      "userId": "11822a6a-1065-4a49-bc01-f4923cb31c07"
+    },
+    {
+      "token": "ae98bd68c394566270a0bc2b25cd71ecf509df1f293c3e2e",
+      "userId": "11822a6a-1065-4a49-bc01-f4923cb31c07"
+    },
+    {
+      "token": "5950e825dd221ca4da2b4c9a49bd60341bb76a12d2810cef",
+      "userId": "11822a6a-1065-4a49-bc01-f4923cb31c07"
+    },
+    {
+      "token": "3131e17a4180f9be143af4f7d8fdd91bb2358b3f5bb59643",
+      "userId": "11822a6a-1065-4a49-bc01-f4923cb31c07"
+    },
+    {
+      "token": "96fa27e35df3400d636d2f26198acd2a7d3381fe00961426",
+      "userId": "11822a6a-1065-4a49-bc01-f4923cb31c07"
+    },
+    {
+      "token": "3e2ba4331c8489806b2785b1d2a1659d0bab4f0a6e61874c",
+      "userId": "11822a6a-1065-4a49-bc01-f4923cb31c07"
+    },
+    {
+      "token": "c3f603e3df237bac885bc7f67c32db89a0110aa5dd9f4fe9",
+      "userId": "aeaf3d3f-910f-4dad-a79d-3e431b6f1c6c"
+    },
+    {
+      "token": "79ec48a371c46476121b9d9ae46501b51e0a80c9f45b98af",
+      "userId": "11822a6a-1065-4a49-bc01-f4923cb31c07"
+    },
+    {
+      "token": "3058aa952aad03c58ab1a24b3f426b691e4ca0e624448d50",
+      "userId": "11822a6a-1065-4a49-bc01-f4923cb31c07"
+    },
+    {
+      "token": "1e8c68ff5bc0477c9b801c2e32f34ad6887c081b0cf39579",
+      "userId": "aeaf3d3f-910f-4dad-a79d-3e431b6f1c6c"
+    },
+    {
+      "token": "a27c4113356fa3160457ca3d5451273c608dcfc40919db67",
+      "userId": "11822a6a-1065-4a49-bc01-f4923cb31c07"
+    },
+    {
+      "token": "e6919922727b53dfeba875bf778ff9a9494fa8c238d36c22",
+      "userId": "aeaf3d3f-910f-4dad-a79d-3e431b6f1c6c"
+    }
+  ],
+  "payments": [
+    {
+      "id": "374a8a87-3343-4dae-8191-ffb086ef76e1",
+      "jobId": "f8263e4e-2a49-469f-aaeb-05c5cf1abccd",
+      "customerId": "11822a6a-1065-4a49-bc01-f4923cb31c07",
+      "workerId": "aeaf3d3f-910f-4dad-a79d-3e431b6f1c6c",
+      "gross": 2000,
+      "commission": 200,
+      "workerEarning": 1800,
+      "status": "demo_pending_gateway",
+      "createdAt": "2026-12-07T00:15:45.955Z"
+    }
+  ]
+}
